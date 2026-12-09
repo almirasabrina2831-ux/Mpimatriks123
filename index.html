@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matriks Kelas 12.7 – Egyptian Quest Game</title>
+<meta name="claude:search" content="Game kuis matematika bertema Mesir Kuno tentang matriks untuk kelas 12. Pemain menjawab 15 soal pilihan ganda A–E di tiga level, punya nyawa ankh, timer, combo, dan bantuan 50:50. Mirip game kuis arcade dengan tampilan kuil emas.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Cinzel:wght@600;700;800&display=swap');
+:root{--bg:#17130f;--panel:#3a2616;--panel2:#2a1c13;--gold:#ffdb8b;--gold2:#e6ad48;--edge:#bd8538;--ink:#fff2d2;--dark:#2b1a0e;--ok:#a5d6a7;--bad:#e99b84;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17130f}}
+:root[data-theme="dark"]{--bg:#17130f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#5a3a1c,var(--bg) 60%);background-color:var(--bg);color:var(--ink);font-family:'Baloo 2',sans-serif;min-height:100vh}
+h1,h2,h3,.brand{font-family:Cinzel,serif;color:var(--gold);margin:0}
+button{font:700 1rem 'Baloo 2',sans-serif;cursor:pointer;border:0;border-radius:12px;padding:10px 18px;background:var(--gold2);color:var(--dark);box-shadow:0 4px 0 #99601f;transition:transform .1s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #99601f}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{cursor:default}
+main{max-width:760px;margin:auto;padding:18px 16px 40px}
+.screen{display:none}.screen.on{display:block}
+.panel{background:linear-gradient(145deg,#4b301d,var(--panel2));border:2px solid var(--edge);border-radius:22px;padding:clamp(18px,4vw,32px);box-shadow:0 12px 30px #0007}
+.center{text-align:center}
+.big{font-size:clamp(4rem,16vw,7rem);line-height:1;margin:6px 0}
+h1{font-size:clamp(2rem,7vw,3.6rem);margin:6px 0}
+p{line-height:1.5;font-size:1.05rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ghost{background:#56371f;color:#ffe7b0;box-shadow:none;border:1px solid #a9793c}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700}
+.hearts{letter-spacing:2px;font-size:1.2rem}
+.timer{height:12px;background:#24180f;border-radius:20px;overflow:hidden;border:1px solid #a77738;margin:10px 0}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#d58b27,#ffe08a);transition:width .1s linear}
+.timer.low i{background:#e0624a}
+.path{display:flex;gap:4px;margin:8px 0 14px}
+.path b{flex:1;height:10px;border-radius:3px;background:#24180f;border:1px solid #6b4a24}
+.path b.ok{background:var(--gold2)}.path b.no{background:#9a3d2b}.path b.now{border-color:#fff}
+.q{font-size:1.3rem;font-weight:700;color:#ffe5ad;min-height:3.2em;margin:6px 0}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.answers button{background:#f1d49a;text-align:left;min-height:48px}
+.answers button.correct{background:var(--ok)}.answers button.wrong{background:var(--bad)}.answers button.gone{visibility:hidden}
+.fb{min-height:52px;font-weight:700;color:#ffe08d}
+.pop{position:relative}
+.combo{color:#ffb347;font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stats div{background:#26190f;border:1px solid #8e642f;border-radius:12px;padding:10px}
+.stats b{display:block;font-size:1.6rem;color:var(--gold)}
+dialog{background:#2a1c13;color:var(--ink);border:2px solid var(--edge);border-radius:18px;max-width:92vw;width:460px}
+dialog::backdrop{background:#000a}
+.f{background:#20170f;border:1px dashed var(--gold2);border-radius:10px;padding:8px 12px;margin:8px 0;text-align:center}
+.shake{animation:sh .35s}
+@keyframes sh{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.gate{animation:gate 1s ease-out}
+@keyframes gate{from{transform:scale(.3) rotate(-10deg);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:600px){.answers{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.shake,.gate{animation:none}.timer i{transition:none}}
+</style></head><body>
+<main>
+<section id="start" class="screen on"><div class="panel center">
+<div class="brand">𓂀 THE TEMPLE OF NUMBERS</div>
+<div class="big">𓉐</div>
+<h1>Matriks Kelas 12.7</h1>
+<p>Masuki kuil Mesir kuno. Jawab 15 teka-teki matriks sebelum nyawa ankh kamu habis.</p>
+<p>⏱ 20 detik per soal &nbsp; ☥ 5 nyawa &nbsp; ✂ 2× bantuan 50:50 &nbsp; 🔥 Combo menambah skor</p>
+<div class="row"><button id="go">Mulai petualangan</button><button class="ghost" id="rules">Papan rumus</button><button class="ghost" id="snd">🔊 Suara: nyala</button></div>
+<p id="hi" style="color:#e9b958"></p>
+</div></section>
+
+<section id="play" class="screen"><div class="panel" id="card">
+<div class="hud"><span id="lvl"></span><span class="hearts" id="hearts"></span><span>🪲 <span id="sc">0</span></span></div>
+<div class="timer" id="tm"><i id="tb"></i></div>
+<div class="path" id="path"></div>
+<div class="hud"><span id="ctr"></span><span class="combo" id="cmb"></span></div>
+<p class="q" id="q"></p>
+<div class="answers" id="ans"></div>
+<div class="fb" id="fb" aria-live="polite"></div>
+<div class="row"><button class="ghost" id="ff">✂ 50:50 (2)</button><button class="ghost" id="rl">📜 Rumus</button><button id="nx" style="display:none">Lanjut ➜</button></div>
+</div></section>
+
+<section id="between" class="screen"><div class="panel center">
+<div class="big gate" id="bi">🚪</div>
+<h2 id="bt"></h2><p id="bp"></p>
+<button id="bn">Buka gerbang berikutnya</button>
+</div></section>
+
+<section id="end" class="screen"><div class="panel center">
+<div class="big gate" id="ei">🏆</div>
+<h2 id="et"></h2><p id="ep"></p>
+<div class="stats"><div><b id="e1">0</b>skor</div><div><b id="e2">0</b>benar</div><div><b id="e3">0</b>combo terbaik</div></div>
+<p id="rk" style="font-weight:700;color:var(--gold)"></p>
+<button id="again">Main lagi ↻</button>
+</div></section>
+</main>
+
+<dialog id="dlg"><h3>Papan rumus</h3>
+<div class="f">Ordo = baris × kolom</div>
+<div class="f">A ± B → operasikan elemen seposisi</div>
+<div class="f">kA → kalikan semua elemen dengan k</div>
+<div class="f">det [a b; c d] = ad − bc</div>
+<div class="f">A⁻¹ = 1/(ad−bc) · [d −b; −c a]</div>
+<div class="f">Invers ada jika det ≠ 0</div>
+<form method="dialog" style="text-align:center"><button>Tutup</button></form></dialog>
+
+<script>
+const LV=[
+{n:'Level 1 – Gerbang Piramida',i:'🔺',qs:[
+['Matriks adalah susunan bilangan yang diatur dalam ...',['Lingkaran dan sudut','Baris dan kolom','Pangkat dan akar','Kurva dan grafik','Sisi dan diagonal'],1,'Matriks disusun dalam baris dan kolom.'],
+['Ordo matriks dengan 3 baris dan 2 kolom adalah ...',['2 × 3','3 × 2','3 × 3','2 × 2','1 × 3'],1,'Ordo = banyak baris × banyak kolom.'],
+['Pada A = [2 5; 1 4], elemen a₁₂ adalah ...',['2','1','4','5','6'],3,'a₁₂ berarti baris pertama, kolom kedua, yaitu 5.'],
+['Matriks yang elemen di luar diagonal utamanya nol disebut ...',['Matriks baris','Matriks kolom','Matriks diagonal','Matriks nol','Matriks identitas'],2,'Matriks diagonal memiliki elemen di luar diagonal utama bernilai nol.'],
+['Matriks berordo 1 × 3 disebut matriks ...',['Baris','Kolom','Persegi','Identitas','Diagonal'],0,'Satu baris dan tiga kolom disebut matriks baris.']]},
+{n:'Level 2 – Lorong Sphinx',i:'🦁',qs:[
+['A = [1 2; 3 4] dan B = [2 1; 1 2]. A + B = ...',['[3 3; 4 6]','[2 2; 3 8]','[3 1; 2 6]','[1 3; 4 5]','[2 3; 4 2]'],0,'Jumlahkan elemen seposisi: [3 3; 4 6].'],
+['A = [5 4; 3 2] dan B = [1 2; 2 1]. A − B = ...',['[6 6; 5 3]','[4 2; 1 1]','[4 3; 1 2]','[5 2; 2 1]','[4 3; 2 1]'],1,'Kurangkan elemen seposisi: [4 2; 1 1].'],
+['Hasil 2 × [1 3; 2 4] adalah ...',['[1 6; 4 8]','[2 3; 2 4]','[2 6; 4 8]','[3 5; 4 6]','[2 6; 2 8]'],2,'Kalikan setiap elemen dengan 2.'],
+['Determinan [2 3; 1 4] adalah ...',['3','5','8','11','−5'],1,'det = (2 × 4) − (3 × 1) = 5.'],
+['Matriks identitas berordo 2 × 2 adalah ...',['[0 0; 0 0]','[1 1; 1 1]','[0 1; 1 0]','[1 0; 0 1]','[2 0; 0 2]'],3,'Diagonal utama bernilai 1, elemen lainnya 0.']]},
+{n:'Level 3 – Ruang Harta Firaun',i:'👑',qs:[
+['Jika A = [a 2; 3 4] = [5 2; 3 4], nilai a adalah ...',['2','3','4','5','6'],3,'Elemen yang posisinya sama harus sama, jadi a = 5.'],
+['Determinan [3 2; 4 5] adalah ...',['7','15','23','−7','−23'],0,'det = (3 × 5) − (2 × 4) = 7.'],
+['A = [1 2; 0 3] dan B = [2 1; 4 0]. Elemen baris 1 kolom 1 dari AB adalah ...',['2','5','9','10','12'],3,'Baris pertama A dikali kolom pertama B: (1×2)+(2×4)=10.'],
+['Invers matriks 2 × 2 ada jika ...',['Semua elemennya positif','Ordonya 1 × 2','Determinan tidak sama dengan nol','Semua elemennya nol','Diagonalnya sama'],2,'Syarat matriks memiliki invers adalah determinannya tidak nol.'],
+['Determinan [4 2; 6 3] adalah ...',['12','6','3','1','0'],4,'det = (4 × 3) − (2 × 6) = 0.']]}
+];
+const $=id=>document.getElementById(id);
+const TIME=20;
+let lv,qi,score,lives,streak,best,right,ff,res,left,tick,done,sound=true,hi=0;
+try{hi=+localStorage.getItem('mxq_hi')||0}catch(e){}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+let ac;
+function beep(f,d,t){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t||'triangle';o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+function chime(ok){if(ok){beep(660,.12);setTimeout(()=>beep(880,.2),110)}else{beep(180,.35,'sawtooth')}}
+function showHi(){$('hi').textContent=hi?'Skor tertinggi: '+hi:''}
+function newGame(){lv=0;qi=0;score=0;lives=5;streak=0;best=0;right=0;ff=2;res=[];show('play');draw()}
+function pathDraw(){const p=$('path');p.innerHTML='';for(let i=0;i<15;i++){const b=document.createElement('b');const r=res[i];if(r===1)b.className='ok';else if(r===0)b.className='no';else if(i===lv*5+qi)b.className='now';p.appendChild(b)}}
+function hud(){$('lvl').textContent=LV[lv].i+' '+LV[lv].n;$('hearts').textContent='☥'.repeat(lives)+'·'.repeat(5-lives);$('sc').textContent=score;$('cmb').textContent=streak>1?'🔥 Combo ×'+streak:'';$('ff').textContent='✂ 50:50 ('+ff+')';$('ff').disabled=ff<1}
+function draw(){const q=LV[lv].qs[qi];done=false;hud();pathDraw();$('ctr').textContent='Soal '+(qi+1)+' dari 5';$('q').textContent=q[0];$('fb').textContent='';$('nx').style.display='none';$('ff').style.display='';
+const box=$('ans');box.innerHTML='';q[1].forEach((v,i)=>{const b=document.createElement('button');b.textContent=String.fromCharCode(65+i)+'. '+v;b.onclick=()=>pick(i);box.appendChild(b)});
+left=TIME;clearInterval(tick);tick=setInterval(()=>{left-=.1;bar();if(left<=0){clearInterval(tick);pick(-1)}},100);bar()}
+function bar(){$('tb').style.width=Math.max(0,left/TIME*100)+'%';$('tm').classList.toggle('low',left<6)}
+function pick(i){if(done)return;done=true;clearInterval(tick);const q=LV[lv].qs[qi];const bs=[...$('ans').children];
+bs.forEach((b,j)=>{b.disabled=true;if(j===q[2])b.classList.add('correct')});
+const idx=lv*5+qi;
+if(i===q[2]){streak++;best=Math.max(best,streak);right++;res[idx]=1;const gain=100+Math.round(left*5)+(streak>1?(streak-1)*25:0);score+=gain;$('fb').textContent='✓ Benar! +'+gain+' poin. '+q[3];chime(true)}
+else{res[idx]=0;streak=0;lives--;if(i>=0)bs[i].classList.add('wrong');$('fb').textContent=(i<0?'Waktu habis! ':'Belum tepat. ')+q[3];$('card').classList.remove('shake');void $('card').offsetWidth;$('card').classList.add('shake');chime(false)}
+hud();pathDraw();$('ff').style.display='none';
+const last=idx===14;$('nx').textContent=lives<1?'Lihat hasil':last?'Lihat hasil 🏆':'Lanjut ➜';$('nx').style.display='inline-block';$('nx').focus()}
+$('nx').onclick=()=>{if(lives<1)return finish(false);if(qi<4){qi++;draw()}else if(lv<2){gate()}else finish(true)};
+function gate(){const n=LV[lv+1];$('bi').textContent=n.i;$('bt').textContent='Gerbang terbuka!';$('bp').textContent='Berikutnya: '+n.n+'. Skor sekarang '+score+', nyawa tersisa '+lives+'.';beep(523,.15);setTimeout(()=>beep(784,.3),150);show('between')}
+$('bn').onclick=()=>{lv++;qi=0;show('play');draw()};
+function finish(win){clearInterval(tick);if(score>hi){hi=score;try{localStorage.setItem('mxq_hi',hi)}catch(e){}}
+$('ei').textContent=win?'🏆':'💀';$('et').textContent=win?'Kuil berhasil ditaklukkan!':'Kuil menutup gerbangnya';
+$('ep').textContent=win?'Semua gerbang berhasil kamu lewati.':'Nyawa ankh habis. Pelajari rumus lalu coba lagi.';
+$('e1').textContent=score;$('e2').textContent=right+' / 15';$('e3').textContent=best;
+$('rk').textContent='Peringkat: '+(right>=13?'Penjaga Kuil Matriks':right>=9?'Penjelajah Piramida':'Murid Firaun')+(score>=hi&&score>0?' · Rekor baru!':'');
+if(win){beep(523,.15);setTimeout(()=>beep(659,.15),150);setTimeout(()=>beep(784,.35),300)}show('end');showHi()}
+$('ff').onclick=()=>{if(done||ff<1)return;ff--;const q=LV[lv].qs[qi];const wr=[0,1,2,3,4].filter(j=>j!==q[2]).sort(()=>Math.random()-.5).slice(0,2);wr.forEach(j=>$('ans').children[j].classList.add('gone'));hud();beep(400,.1)};
+$('rl').onclick=()=>$('dlg').showModal();$('rules').onclick=()=>$('dlg').showModal();
+$('go').onclick=newGame;$('again').onclick=newGame;
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'🔊 Suara: nyala':'🔇 Suara: mati'};
+document.addEventListener('keydown',e=>{if(!$('play').classList.contains('on')||$('dlg').open)return;const k=e.key.toUpperCase();if('ABCDE'.includes(k)&&k.length===1&&!done){const b=$('ans').children[k.charCodeAt(0)-65];if(b&&!b.classList.contains('gone'))pick(k.charCodeAt(0)-65)}else if(e.key==='Enter'&&done&&$('nx').style.display!=='none')$('nx').click()});
+showHi();
+</script></body></html>
